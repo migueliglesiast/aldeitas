@@ -80,9 +80,7 @@ describe("hotel detail page", () => {
   it("renders the not-found state", async () => {
     dataMock.getHotelDetail.mockResolvedValue(null);
 
-    render(await HotelPage({ params: Promise.resolve({ id: "missing" }) }));
-
-    expect(screen.getByText("Hotel not found")).toBeInTheDocument();
+    await expect(HotelPage({ params: Promise.resolve({ id: "missing" }) })).rejects.toThrow();
   });
 
   it("passes the serialized listings to the grid", async () => {

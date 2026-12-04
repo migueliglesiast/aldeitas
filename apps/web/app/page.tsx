@@ -50,8 +50,8 @@ export default async function HomePage() {
     <div className="space-y-8">
       <HomeHero />
 
-      {/* Sticky search bar */}
-      <div className="sticky top-[64px] z-40 -mx-4 px-4 py-2 md:-mx-6 md:px-6">
+      {/* Search bar: sticky from tablet up; on phones it would cover the hotel list */}
+      <div className="relative z-40 -mx-4 px-4 py-2 sm:sticky sm:top-[64px] md:-mx-6 md:px-6">
         <div className="mx-auto max-w-4xl">
           <SearchForm />
         </div>

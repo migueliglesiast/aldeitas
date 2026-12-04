@@ -519,12 +519,12 @@ export default function BookingForm({ listingId, basePriceCents, currency, offer
         )}
         {pricing && pricing.isDynamic && pricing.nightlyCents !== pricing.basePriceCents && (
           <div className="text-xs text-gray-500 pt-1 border-t">
-            Base rate: ${(pricing.basePriceCents / 100).toFixed(2)}/night
+            {lang === "en" ? "Base rate" : "Tarifa base"}: ${(pricing.basePriceCents / 100).toFixed(2)}/{lang === "en" ? "night" : "noche"}
           </div>
         )}
       </div>
       <button disabled={loading} className="w-full rounded-xl bg-brand py-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-50">
-        {loading ? "Processing..." : offer ? (lang === "en" ? "Book and pay" : "Reservar y pagar") : "Reserve"}
+        {loading ? (lang === "en" ? "Processing..." : "Procesando...") : offer ? (lang === "en" ? "Book and pay" : "Reservar y pagar") : (lang === "en" ? "Reserve" : "Reservar")}
       </button>
       {message && <p className="text-sm text-red-600">{message}</p>}
     </form>

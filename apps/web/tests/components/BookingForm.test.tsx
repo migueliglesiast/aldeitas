@@ -87,7 +87,7 @@ describe("BookingForm", () => {
 
     renderForm();
     await fillForm();
-    await userEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Reserve|Reservar)$/ }));
 
     await waitFor(() => expect(location.href).toBe("https://checkout.stripe.com/s/1"));
   });
@@ -104,7 +104,7 @@ describe("BookingForm", () => {
 
     renderForm();
     await fillForm();
-    await userEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Reserve|Reservar)$/ }));
 
     await waitFor(() => expect(location.href).toBe("/booking/b1/pay"));
   });
@@ -119,7 +119,7 @@ describe("BookingForm", () => {
 
     renderForm();
     await fillForm();
-    await userEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Reserve|Reservar)$/ }));
 
     await waitFor(() => expect(screen.getByText("Booking created.")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith(
@@ -146,7 +146,7 @@ describe("BookingForm", () => {
 
     renderForm();
     await fillForm();
-    await userEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Reserve|Reservar)$/ }));
 
     await waitFor(() => expect(screen.getByText("Dates unavailable")).toBeInTheDocument());
   });
@@ -167,7 +167,7 @@ describe("BookingForm", () => {
 
     renderForm();
     await fillForm();
-    await userEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Reserve|Reservar)$/ }));
 
     await waitFor(() => expect(screen.getByText("Gateway timeout")).toBeInTheDocument());
   });

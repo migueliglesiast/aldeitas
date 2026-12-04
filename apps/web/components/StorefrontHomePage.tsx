@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { getHotelDetail } from "@/lib/data";
 import type { StorefrontHotel } from "@/lib/storefront";
 import StorefrontLanding from "@/components/storefront/StorefrontLanding";
@@ -5,7 +6,7 @@ import StorefrontLanding from "@/components/storefront/StorefrontLanding";
 export default async function StorefrontHomePage({ storefront }: { storefront: StorefrontHotel }) {
   const hotel = await getHotelDetail(storefront.id);
   if (!hotel) {
-    return <div>Hotel not found</div>;
+    notFound();
   }
 
   const listings = [...hotel.listings]

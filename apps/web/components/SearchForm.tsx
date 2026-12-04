@@ -142,7 +142,7 @@ export default function SearchForm() {
     <form onSubmit={handleSearch} className="w-full">
       <div
         ref={datePickerRef}
-        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0 bg-card rounded-3xl sm:rounded-full shadow-pill hover:shadow-card transition-shadow border border-line/80 overflow-visible sm:overflow-visible"
+        className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-0 bg-card rounded-3xl sm:rounded-full shadow-pill hover:shadow-card transition-shadow border border-line/80 overflow-visible sm:overflow-visible"
       >
         {/* Check-in Date - Airbnb style */}
         <div 
@@ -162,7 +162,7 @@ export default function SearchForm() {
             className="absolute inset-0 w-full h-full opacity-0 pointer-events-none z-20"
             style={{ fontSize: '16px' }} // Prevents zoom on iOS
           />
-          <div className="w-full h-full pt-7 pb-2.5 px-5 pr-10 text-sm font-medium text-ink rounded-l-full hover:bg-surface transition-colors pointer-events-none">
+          <div className="w-full h-full pt-7 pb-2.5 px-5 pr-10 text-sm font-medium text-ink rounded-tl-3xl sm:rounded-l-full hover:bg-surface transition-colors pointer-events-none">
             <span className={checkIn ? "text-ink" : "text-muted"}>
               {formatDateDisplay(checkIn)}
             </span>
@@ -240,7 +240,7 @@ export default function SearchForm() {
           </button>
           
           {showGuestPicker && (
-            <div className="absolute top-full left-0 right-0 mt-3 bg-card rounded-2xl shadow-pop border border-line/60 p-4 z-50">
+            <div className="absolute top-full left-0 w-[17rem] max-w-[calc(100vw-2rem)] sm:right-0 sm:w-auto mt-3 bg-card rounded-2xl shadow-pop border border-line/60 p-4 z-50">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <div className="font-semibold text-ink">{t("adults")}</div>
@@ -300,7 +300,7 @@ export default function SearchForm() {
           </button>
           
           {showPetPicker && (
-            <div className="absolute top-full left-0 right-0 mt-3 bg-card rounded-2xl shadow-pop border border-line/60 p-4 z-50">
+            <div className="absolute top-full right-0 w-[17rem] max-w-[calc(100vw-2rem)] sm:left-0 sm:w-auto mt-3 bg-card rounded-2xl shadow-pop border border-line/60 p-4 z-50">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <div className="font-semibold text-ink">{t("pets")}</div>
@@ -341,7 +341,7 @@ export default function SearchForm() {
         </div>
 
         {/* Search Button */}
-        <div className="p-2">
+        <div className="col-span-2 p-2">
           <button
             type="submit"
             disabled={isSearching || !checkIn || !checkOut}

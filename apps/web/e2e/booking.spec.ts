@@ -53,7 +53,7 @@ test("a guest can book available dates and lands on the card payment page", asyn
   const bookingResponse = page.waitForResponse(
     (res) => res.url().includes("/api/book") && res.request().method() === "POST"
   );
-  await page.getByRole("button", { name: "Reserve" }).click();
+  await page.getByRole("button", { name: /^(Reserve|Reservar)$/ }).click();
   const response = await bookingResponse;
 
   expect(response.status()).toBe(200);
@@ -76,7 +76,7 @@ test("booking blocked dates returns 409 and surfaces the error", async ({ page }
   const bookingResponse = page.waitForResponse(
     (res) => res.url().includes("/api/book") && res.request().method() === "POST"
   );
-  await page.getByRole("button", { name: "Reserve" }).click();
+  await page.getByRole("button", { name: /^(Reserve|Reservar)$/ }).click();
   const response = await bookingResponse;
 
   expect(response.status()).toBe(409);

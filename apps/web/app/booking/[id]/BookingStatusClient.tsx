@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatMoney } from "@/lib/currency";
+import { useLocale } from "@/lib/i18n/locale-context";
 
 type BookingStatusResponse = {
   id: string;
@@ -25,8 +26,8 @@ type BookingStatusResponse = {
   listing: { id: string; title: string };
 };
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(undefined, {
+function formatDate(value: string, locale: string) {
+  return new Date(value).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -34,15 +35,30 @@ function formatDate(value: string) {
   });
 }
 
-function statusLabel(booking: BookingStatusResponse) {
-  if (booking.isAwaitingPayment) return "Awaiting payment";
-  if (booking.isProcessing) return "Processing";
-  if (booking.status === "CONFIRMED") return "Confirmed";
-  if (booking.status === "CANCELED") return "Canceled";
+function statusLabel(booking: BookingStatusResponse, L: (es: string, en: string) => string) {
+  if (booking.isAwaitingPayment) return L("Esperando pago", "Awaiting payment");
+  if (booking.isProcessing) return L("Procesando", "Processing");
+  if (booking.status === "CONFIRMED") return L("Confirmada", "Confirmed");
+  if (booking.status === "CANCELED") return L("Cancelada", "Canceled");
   return booking.status;
 }
 
+const GUEST_MESSAGES_ES: Record<string, string> = {
+  "One last step — add your card to hold these dates. You’ll only be charged if we confirm availability.":
+    "Un último paso: agrega tu tarjeta para apartar estas fechas. Solo se cobra si confirmamos la disponibilidad.",
+  "Thanks! Your card is on hold while we confirm the dates. You won’t be charged unless everything checks out.":
+    "¡Gracias! Tu tarjeta está retenida mientras confirmamos las fechas. No se cobra nada si algo no cuadra.",
+  "You’re all set — your stay is confirmed and payment has been processed.":
+    "Todo listo: tu estancia está confirmada y el pago se procesó.",
+  "This booking couldn’t be completed. No charge was made.":
+    "No se pudo completar esta reserva. No se hizo ningún cargo.",
+  "Checkout was not completed in time.": "El pago no se completó a tiempo.",
+};
+
 export default function BookingStatusClient({ bookingId }: { bookingId: string }) {
+  const { locale } = useLocale();
+  const L = (es: string, en: string) => (locale === "en" ? en : es);
+  const msg = (text: string) => (locale === "en" ? text : GUEST_MESSAGES_ES[text] ?? text);
   const searchParams = useSearchParams();
   const provider = searchParams.get("provider");
   const orderId = searchParams.get("order_id");
@@ -104,7 +120,7 @@ export default function BookingStatusClient({ bookingId }: { bookingId: string }
   if (!booking) {
     return (
       <div className="mx-auto max-w-2xl rounded border p-6 text-gray-600">
-        Loading booking status...
+        {L("Cargando tu reserva...", "Loading booking status...")}
       </div>
     );
   }
@@ -120,14 +136,14 @@ export default function BookingStatusClient({ bookingId }: { bookingId: string }
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="rounded border p-6 space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold">Your booking</h1>
+          <h1 className="text-2xl font-semibold">{L("Tu reserva", "Your booking")}</h1>
           <span className={`rounded-full px-3 py-1 text-sm font-medium ${badgeClass}`}>
-            {statusLabel(booking)}
+            {statusLabel(booking, L)}
           </span>
         </div>
 
         <div className="space-y-1">
-          <p className="text-gray-800">{booking.message}</p>
+          <p className="text-gray-800">{msg(booking.message)}</p>
           {booking.reconcileMessage && (
             <p className="text-sm text-gray-500">{booking.reconcileMessage}</p>
           )}
@@ -135,34 +151,35 @@ export default function BookingStatusClient({ bookingId }: { bookingId: string }
 
         <div className="rounded bg-gray-50 p-4 text-sm space-y-2">
           <div>
-            <span className="font-medium">Property:</span> {booking.listing.title}
+            <span className="font-medium">{L("Alojamiento", "Property")}:</span> {booking.listing.title}
           </div>
           <div>
-            <span className="font-medium">Dates:</span> {formatDate(booking.startDate)} to{" "}
-            {formatDate(booking.endDate)}
+            <span className="font-medium">{L("Fechas", "Dates")}:</span> {formatDate(booking.startDate, locale)} {L("al", "to")}{" "}
+            {formatDate(booking.endDate, locale)}
           </div>
           <div>
-            <span className="font-medium">Estimated total:</span>{" "}
+            <span className="font-medium">{L("Total estimado", "Estimated total")}:</span>{" "}
             {formatMoney(booking.totalPriceCents, booking.currency)}
           </div>
           <div>
-            <span className="font-medium">Guest email:</span> {booking.guestEmail}
+            <span className="font-medium">{L("Correo del huésped", "Guest email")}:</span> {booking.guestEmail}
           </div>
           <div>
-            <span className="font-medium">Reference:</span> {booking.id}
+            <span className="font-medium">{L("Referencia", "Reference")}:</span> {booking.id}
           </div>
         </div>
 
         {booking.status === "CONFIRMED" && booking.confirmedAt && (
           <div className="rounded border border-green-200 bg-green-50 p-4 text-sm text-green-900">
-            Confirmed on {formatDate(booking.confirmedAt)}.
+            {L("Confirmada el", "Confirmed on")} {formatDate(booking.confirmedAt, locale)}.
           </div>
         )}
 
         {booking.status === "CANCELED" && (
           <div className="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-            {booking.cancelReason ||
-              "This booking could not be completed. No charge was captured."}
+            {booking.cancelReason
+              ? msg(booking.cancelReason)
+              : L("No se pudo completar esta reserva. No se hizo ningún cargo.", "This booking could not be completed. No charge was captured.")}
           </div>
         )}
 
@@ -172,14 +189,14 @@ export default function BookingStatusClient({ bookingId }: { bookingId: string }
               href={`/booking/${bookingId}/pay`}
               className="rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
             >
-              Complete payment
+              {L("Completar pago", "Complete payment")}
             </Link>
           )}
           <Link
             href={`/listing/${booking.listing.id}`}
             className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
           >
-            Back to listing
+            {L("Volver al alojamiento", "Back to listing")}
           </Link>
           {booking.isProcessing && (
             <button
@@ -187,7 +204,7 @@ export default function BookingStatusClient({ bookingId }: { bookingId: string }
               onClick={() => window.location.reload()}
               className="rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
             >
-              Refresh status
+              {L("Actualizar", "Refresh status")}
             </button>
           )}
         </div>

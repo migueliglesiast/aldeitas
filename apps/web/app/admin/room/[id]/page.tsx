@@ -2,7 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { signInUrl } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import RoomEditForm from "@/components/RoomEditForm";
 import { getListingIcalExportUrl } from "@/lib/site-url";
 
@@ -48,12 +48,7 @@ export default async function RoomEditPage({ params: paramsPromise }: { params: 
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href={`/admin/hotel/${room.hotel.id}`}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
-        >
-          ← Back to Hotel
-        </Link>
+        <BackLink href={`/admin/hotel/${room.hotel.id}`} />
         <h1 className="text-3xl font-semibold">{room.title}</h1>
         <p className="text-gray-600">{room.hotel.name} - {room.hotel.location}</p>
       </div>

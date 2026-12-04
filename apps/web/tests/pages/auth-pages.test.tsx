@@ -33,7 +33,7 @@ describe("sign-in page", () => {
     render(<SignInPage />);
     await userEvent.type(screen.getByPlaceholderText("Email or username"), "owner");
     await userEvent.type(screen.getByPlaceholderText("Password"), "secret1");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }));
 
     await waitFor(() => expect(window.location.href).toBe("/"));
     expect(fetchMock).toHaveBeenCalledWith(
@@ -52,7 +52,7 @@ describe("sign-in page", () => {
 
     render(<SignInPage />);
     await fillSignIn();
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }));
 
     expect(await screen.findByText("Invalid credentials")).toBeInTheDocument();
   });
@@ -62,10 +62,10 @@ describe("sign-in page", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<SignInPage />);
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }));
 
     expect(
-      await screen.findByText("Enter your email or username and your password.")
+      await screen.findByText(/Escribe tu correo o usuario y tu contraseña\.|Enter your email or username and your password\./)
     ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -84,9 +84,9 @@ describe("sign-in page", () => {
 
     render(<SignInPage />);
     await fillSignIn();
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }));
 
-    expect(await screen.findByText("Failed to sign in")).toBeInTheDocument();
+    expect(await screen.findByText(/No se pudo iniciar sesión|Failed to sign in/)).toBeInTheDocument();
   });
 });
 
