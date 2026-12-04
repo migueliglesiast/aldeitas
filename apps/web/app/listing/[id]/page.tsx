@@ -12,13 +12,17 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const listing = await getListingDetail(id);
 
-  if (!listing || !hasRealPhotos(listing.hotel)) {
+  if (!listing) {
     notFound();
   }
 
   const storefront = await getStorefrontFromHeaders();
   if (storefront && listing.hotelId !== storefront.id) {
     redirect(`${getPortalOrigin()}/listing/${listing.id}`);
+  }
+  // A hotel's own domain keeps all its rooms; the marketplace hides hotels without real photos.
+  if (!storefront && !hasRealPhotos(listing.hotel)) {
+    notFound();
   }
 
   const [mainImage, ...secondaryImages] = listing.images;
