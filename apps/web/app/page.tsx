@@ -1,4 +1,4 @@
-import { getHotelsWithListings, type HotelWithListings } from "@/lib/data";
+import { getPublicHotelsWithListings, type HotelWithListings } from "@/lib/data";
 import HotelGrid from "@/components/HotelGrid";
 import SearchForm from "@/components/SearchForm";
 import { HomeHero, HomeSignUpPrompt } from "@/components/HomeHero";
@@ -12,7 +12,7 @@ export default async function HomePage() {
   const storefront = await getStorefrontFromHeaders();
   if (storefront) return <StorefrontHomePage storefront={storefront} />;
 
-  const hotels: HotelWithListings[] = await getHotelsWithListings();
+  const hotels: HotelWithListings[] = await getPublicHotelsWithListings();
   // Order hotels exactly as requested
   const desiredOrder = [
     "Aldeita Mixteca",

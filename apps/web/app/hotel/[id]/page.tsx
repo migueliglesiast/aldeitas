@@ -1,4 +1,4 @@
-import { getHotelDetail } from "@/lib/data";
+import { getHotelDetail, hasRealPhotos } from "@/lib/data";
 import BackLink from "@/components/BackLink";
 import FilteredListingGrid from "@/components/FilteredListingGrid";
 import SearchForm from "@/components/SearchForm";
@@ -9,7 +9,7 @@ export default async function HotelPage({ params }: { params: Promise<{ id: stri
   if (await getStorefrontFromHeaders()) redirect("/#rooms");
   const { id } = await params;
   const hotel = await getHotelDetail(id);
-  if (!hotel) {
+  if (!hotel || !hasRealPhotos(hotel)) {
     notFound();
   }
 

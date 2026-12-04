@@ -36,6 +36,7 @@ async function main() {
       description: "Bookable suite",
       nightlyBasePrice: 15000,
       baseCurrency: "USD",
+      images: { create: [{ url: "/images/hotels/la-arbolita/cover.jpg", position: 0 }] },
     },
   });
 

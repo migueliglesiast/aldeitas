@@ -1,10 +1,10 @@
-import { getListingDetail } from "@/lib/data";
+import { getListingDetail, hasRealPhotos } from "@/lib/data";
 import Image from "next/image";
 import Link from "next/link";
 import BookingForm from "@/components/BookingForm";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getStorefrontFromHeaders } from "@/lib/storefront";
 import { getPortalOrigin } from "@/lib/storefront-host";
 
@@ -12,8 +12,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const listing = await getListingDetail(id);
 
-  if (!listing) {
-    return <div>Listing not found</div>;
+  if (!listing || !hasRealPhotos(listing.hotel)) {
+    notFound();
   }
 
   const storefront = await getStorefrontFromHeaders();
