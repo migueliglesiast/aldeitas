@@ -27,7 +27,7 @@ const PLACEHOLDER_IMAGE_HOSTS = ["picsum.photos", "placehold.co", "via.placehold
 
 export function isPlaceholderImage(url: string): boolean {
   try {
-    const host = new URL(url, "http://local").hostname.toLowerCase();
+    const host = new URL(url, "https://aldeitas.local").hostname.toLowerCase();
     return PLACEHOLDER_IMAGE_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
   } catch {
     return true;
