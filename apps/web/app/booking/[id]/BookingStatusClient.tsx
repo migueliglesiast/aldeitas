@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatMoney } from "@/lib/currency";
 import { useLocale } from "@/lib/i18n/locale-context";
+import { describeCancelReason } from "@/lib/booking-cancel-reasons";
 
 type BookingStatusResponse = {
   id: string;
@@ -58,7 +59,8 @@ const GUEST_MESSAGES_ES: Record<string, string> = {
 export default function BookingStatusClient({ bookingId }: { bookingId: string }) {
   const { locale } = useLocale();
   const L = (es: string, en: string) => (locale === "en" ? en : es);
-  const msg = (text: string) => (locale === "en" ? text : GUEST_MESSAGES_ES[text] ?? text);
+  const msg = (text: string) =>
+    locale === "en" ? text : GUEST_MESSAGES_ES[text] ?? describeCancelReason(text).es;
   const searchParams = useSearchParams();
   const provider = searchParams.get("provider");
   const orderId = searchParams.get("order_id");
