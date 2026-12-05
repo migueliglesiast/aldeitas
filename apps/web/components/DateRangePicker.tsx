@@ -50,7 +50,7 @@ export default function DateRangePicker({ mode, checkIn, checkOut, minDate, loca
   return (
     <div
       onClick={(event) => event.stopPropagation()}
-      className="absolute top-full left-0 z-50 mt-3 w-[19rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-line/60 bg-card p-4 shadow-pop"
+      className={`absolute top-full ${mode === "checkOut" ? "right-0 sm:left-0 sm:right-auto" : "left-0"} z-50 mt-3 w-[19rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-line/60 bg-card p-4 shadow-pop`}
     >
       <div className="mb-3 flex items-center justify-between">
         <button

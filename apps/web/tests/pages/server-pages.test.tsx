@@ -3,6 +3,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const dataMock = {
   getHotelsWithListings: vi.fn(),
+  getPublicHotelsWithListings: vi.fn(),
+  hasRealPhotos: (hotel: { listings?: { images?: { url: string }[] }[] }) =>
+    (hotel.listings ?? []).some((l) => (l.images ?? []).some((i) => !i.url.includes("picsum.photos"))),
   getHotelDetail: vi.fn(),
   getListingDetail: vi.fn(),
 };
@@ -49,7 +52,7 @@ beforeEach(() => {
 
 describe("home page", () => {
   it("orders the curated hotels first and keeps the rest at the end", async () => {
-    dataMock.getHotelsWithListings.mockResolvedValue([
+    dataMock.getPublicHotelsWithListings.mockResolvedValue([
       { id: "other", name: "Zzz", listings: [] },
       { id: "casa", name: "Casa Yahua", listings: [] },
       { id: "mixteca", name: "Aldeita Mixteca", listings: [] },
@@ -67,7 +70,7 @@ describe("home page", () => {
 
 describe("hotels index page", () => {
   it("renders every hotel", async () => {
-    dataMock.getHotelsWithListings.mockResolvedValue([{ id: "h1", name: "Hotel", listings: [] }]);
+    dataMock.getPublicHotelsWithListings.mockResolvedValue([{ id: "h1", name: "Hotel", listings: [] }]);
 
     render(await HotelsIndexPage());
 
@@ -80,9 +83,7 @@ describe("hotel detail page", () => {
   it("renders the not-found state", async () => {
     dataMock.getHotelDetail.mockResolvedValue(null);
 
-    render(await HotelPage({ params: Promise.resolve({ id: "missing" }) }));
-
-    expect(screen.getByText("Hotel not found")).toBeInTheDocument();
+    await expect(HotelPage({ params: Promise.resolve({ id: "missing" }) })).rejects.toThrow();
   });
 
   it("passes the serialized listings to the grid", async () => {
@@ -90,7 +91,7 @@ describe("hotel detail page", () => {
       name: "Hotel Uno",
       location: "Tulum",
       listings: [
-        { id: "l1", title: "Suite", nightlyBasePrice: 100, baseCurrency: "USD", images: [] },
+        { id: "l1", title: "Suite", nightlyBasePrice: 100, baseCurrency: "USD", images: [{ url: "/a.jpg" }] },
       ],
     });
 
@@ -105,9 +106,7 @@ describe("listing detail page", () => {
   it("renders the not-found state", async () => {
     dataMock.getListingDetail.mockResolvedValue(null);
 
-    render(await ListingPage({ params: Promise.resolve({ id: "missing" }) }));
-
-    expect(screen.getByText("Listing not found")).toBeInTheDocument();
+    await expect(ListingPage({ params: Promise.resolve({ id: "missing" }) })).rejects.toThrow();
   });
 
   it("renders images, description, booking form and calendar", async () => {
@@ -118,7 +117,7 @@ describe("listing detail page", () => {
       nightlyBasePrice: 10000,
       baseCurrency: "USD",
       images: [{ id: "i1", url: "/a.jpg" }],
-      hotel: { location: "Tulum" },
+      hotel: { location: "Tulum", listings: [{ images: [{ url: "/a.jpg" }] }] },
     });
 
     render(await ListingPage({ params: Promise.resolve({ id: "l1" }) }));
@@ -137,7 +136,7 @@ describe("listing detail page", () => {
       nightlyBasePrice: 10000,
       baseCurrency: "USD",
       images: [],
-      hotel: { location: "Tulum" },
+      hotel: { location: "Tulum", listings: [{ images: [{ url: "/a.jpg" }] }] },
     });
 
     render(await ListingPage({ params: Promise.resolve({ id: "l1" }) }));

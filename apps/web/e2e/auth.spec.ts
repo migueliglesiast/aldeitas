@@ -44,7 +44,7 @@ test("a host can sign up, stay signed in, sign out and sign back in", async ({ p
   await page.goto("/sign-in");
   await page.getByPlaceholder("Email or username").fill(user.username);
   await page.getByPlaceholder("Password").fill(user.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }).click();
   await page.waitForURL("**/");
 
   await expect(page.getByRole("link", { name: "Open host dashboard" })).toBeVisible();
@@ -59,7 +59,7 @@ test("sign in rejects a wrong password", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByPlaceholder("Email or username").fill(user.username);
   await page.getByPlaceholder("Password").fill("wrong-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^(Sign in|Iniciar sesión)$/ }).click();
 
   await expect(page.getByText("Invalid credentials")).toBeVisible();
   await expect(page).toHaveURL(/\/sign-in$/);

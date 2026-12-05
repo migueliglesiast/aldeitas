@@ -103,7 +103,7 @@ export default function StorefrontLanding({ hotel, listings }: Props) {
             </a>
           </p>
         </div>
-        <div className="sticky top-[64px] z-40 -mx-4 px-4 py-2 md:-mx-6 md:px-6">
+        <div className="relative z-40 -mx-4 px-4 py-2 sm:sticky sm:top-[64px] md:-mx-6 md:px-6">
           <div className="mx-auto max-w-4xl">
             <SearchForm />
           </div>

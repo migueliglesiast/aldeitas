@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale } from "@/lib/i18n/locale-context";
 
 type UnitInput = {
   name_of_unit: string;
@@ -14,6 +15,8 @@ type UnitInput = {
 };
 
 export default function SignUpPage() {
+  const { locale } = useLocale();
+  const L = (es: string, en: string) => (locale === "en" ? en : es);
   const [form, setForm] = useState({
     username: "",
     hotel_name: "",
@@ -64,10 +67,10 @@ export default function SignUpPage() {
     if (!key) return null;
 
     if (key === "welcome") {
-      if (form.username.trim().length < 3) return "Username must be at least 3 characters.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return "Enter a valid email address.";
-      if (form.password.length < 6) return "Password must be at least 6 characters.";
-      if (!form.hotel_name.trim()) return "Enter the name of your hotel.";
+      if (form.username.trim().length < 3) return L("El usuario debe tener al menos 3 caracteres.", "Username must be at least 3 characters.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return L("Escribe un correo válido.", "Enter a valid email address.");
+      if (form.password.length < 6) return L("La contraseña debe tener al menos 6 caracteres.", "Password must be at least 6 characters.");
+      if (!form.hotel_name.trim()) return L("Escribe el nombre de tu hotel.", "Enter the name of your hotel.");
       return null;
     }
 
@@ -75,8 +78,8 @@ export default function SignUpPage() {
     if (unitMatch) {
       const unit = units.at(Number(unitMatch[1]));
       if (!unit) return null;
-      if (!unit.name_of_unit.trim()) return "Give this room a name.";
-      if (!unit.description.trim()) return "Add a short description for this room.";
+      if (!unit.name_of_unit.trim()) return L("Ponle nombre a este cuarto.", "Give this room a name.");
+      if (!unit.description.trim()) return L("Agrega una descripción corta del cuarto.", "Add a short description for this room.");
     }
 
     return null;
@@ -107,9 +110,9 @@ export default function SignUpPage() {
         data = await res.json();
       } catch {
         const txt = await res.text();
-        data = { error: txt || "Failed to sign up" };
+        data = { error: txt || L("No se pudo crear la cuenta", "Failed to sign up") };
       }
-      setError(typeof data.error === "string" ? data.error : "Failed to sign up");
+      setError(typeof data.error === "string" ? data.error : L("No se pudo crear la cuenta", "Failed to sign up"));
     }
     setLoading(false);
   }
@@ -119,13 +122,13 @@ export default function SignUpPage() {
       key: "welcome",
       render: (
         <div className="space-y-3">
-          <h1 className="text-2xl font-semibold">Welcome to the Aldeita Family!</h1>
-          <p className="text-gray-600">Lets start by creating your account.</p>
+          <h1 className="text-2xl font-semibold">{L("¡Bienvenido a la familia Aldeita!", "Welcome to the Aldeita Family!")}</h1>
+          <p className="text-gray-600">{L("Empecemos creando tu cuenta.", "Let’s start by creating your account.")}</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input className="rounded border px-3 py-2" placeholder="Username" value={form.username} onChange={(e) => update("username", e.target.value)} />
-            <input className="rounded border px-3 py-2" placeholder="Email" value={form.email} onChange={(e) => update("email", e.target.value)} />
-            <input className="rounded border px-3 py-2" placeholder="Password" type="password" value={form.password} onChange={(e) => update("password", e.target.value)} />
-            <input className="rounded border px-3 py-2" placeholder="Name of hotel" value={form.hotel_name} onChange={(e) => update("hotel_name", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Usuario", "Username")} value={form.username} onChange={(e) => update("username", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Correo", "Email")} value={form.email} onChange={(e) => update("email", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Contraseña", "Password")} type="password" value={form.password} onChange={(e) => update("password", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Nombre del hotel", "Name of hotel")} value={form.hotel_name} onChange={(e) => update("hotel_name", e.target.value)} />
           </div>
         </div>
       ),
@@ -134,10 +137,10 @@ export default function SignUpPage() {
       key: "rooms",
       render: (
         <div className="space-y-3">
-          <h2 className="text-xl font-medium">How many rooms?</h2>
+          <h2 className="text-xl font-medium">{L("¿Cuántos cuartos?", "How many rooms?")}</h2>
           <input className="w-40 rounded border px-3 py-2" type="number" min={0} value={numRooms ?? 0} onChange={(e) => setNumRooms(Number(e.target.value))} />
-          <button type="button" className="rounded border px-3 py-2 hover:bg-gray-50" onClick={() => initializeUnits(Math.max(0, numRooms || 0))}>Set rooms</button>
-          {units.length > 0 && <div className="text-sm text-gray-600">You will describe {units.length} room(s) next.</div>}
+          <button type="button" className="rounded border px-3 py-2 hover:bg-gray-50" onClick={() => initializeUnits(Math.max(0, numRooms || 0))}>{L("Confirmar", "Set rooms")}</button>
+          {units.length > 0 && <div className="text-sm text-gray-600">{L(`Ahora describirás ${units.length} cuarto(s).`, `You will describe ${units.length} room(s) next.`)}</div>}
         </div>
       ),
     },
@@ -146,18 +149,18 @@ export default function SignUpPage() {
       render: (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-medium">Describe room {i + 1} of {units.length}</h2>
-            <div className="text-sm text-gray-500">Use the arrows below to navigate</div>
+            <h2 className="text-xl font-medium">{L(`Describe el cuarto ${i + 1} de ${units.length}`, `Describe room ${i + 1} of ${units.length}`)}</h2>
+            <div className="text-sm text-gray-500">{L("Usa los botones de abajo para avanzar", "Use the arrows below to navigate")}</div>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input className="rounded border px-3 py-2" placeholder="Name of unit" value={u.name_of_unit} onChange={(e) => updateUnit(i, { name_of_unit: e.target.value })} />
-            <input className="rounded border px-3 py-2" placeholder="Guests" type="number" min={1} value={u.num_of_guests} onChange={(e) => updateUnit(i, { num_of_guests: Number(e.target.value) })} />
-            <input className="rounded border px-3 py-2" placeholder="Beds" type="number" min={0} value={u.number_of_beds} onChange={(e) => updateUnit(i, { number_of_beds: Number(e.target.value) })} />
-            <input className="rounded border px-3 py-2" placeholder="Bathrooms" type="number" min={0} step="0.5" value={u.number_of_bathrooms} onChange={(e) => updateUnit(i, { number_of_bathrooms: Number(e.target.value) })} />
-            <input className="rounded border px-3 py-2" placeholder="Cost per night (USD)" type="number" min={0} step="0.01" value={u.cost_night} onChange={(e) => updateUnit(i, { cost_night: Number(e.target.value) })} />
-            <input className="rounded border px-3 py-2" placeholder="Calendar iCal URL (optional)" value={u.calendar ?? ""} onChange={(e) => updateUnit(i, { calendar: e.target.value })} />
-            <input className="sm:col-span-2 rounded border px-3 py-2" placeholder="Private amenities (comma separated)" value={u.private_ammenities ?? ""} onChange={(e) => updateUnit(i, { private_ammenities: e.target.value })} />
-            <textarea className="sm:col-span-2 rounded border px-3 py-2" placeholder="Unit description" value={u.description} onChange={(e) => updateUnit(i, { description: e.target.value })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Nombre del cuarto", "Name of unit")} value={u.name_of_unit} onChange={(e) => updateUnit(i, { name_of_unit: e.target.value })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Huéspedes", "Guests")} type="number" min={1} value={u.num_of_guests} onChange={(e) => updateUnit(i, { num_of_guests: Number(e.target.value) })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Camas", "Beds")} type="number" min={0} value={u.number_of_beds} onChange={(e) => updateUnit(i, { number_of_beds: Number(e.target.value) })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Baños", "Bathrooms")} type="number" min={0} step="0.5" value={u.number_of_bathrooms} onChange={(e) => updateUnit(i, { number_of_bathrooms: Number(e.target.value) })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Precio por noche (USD)", "Cost per night (USD)")} type="number" min={0} step="0.01" value={u.cost_night} onChange={(e) => updateUnit(i, { cost_night: Number(e.target.value) })} />
+            <input className="rounded border px-3 py-2" placeholder={L("Enlace iCal del calendario (opcional)", "Calendar iCal URL (optional)")} value={u.calendar ?? ""} onChange={(e) => updateUnit(i, { calendar: e.target.value })} />
+            <input className="sm:col-span-2 rounded border px-3 py-2" placeholder={L("Amenidades privadas (separadas por coma)", "Private amenities (comma separated)")} value={u.private_ammenities ?? ""} onChange={(e) => updateUnit(i, { private_ammenities: e.target.value })} />
+            <textarea className="sm:col-span-2 rounded border px-3 py-2" placeholder={L("Descripción del cuarto", "Unit description")} value={u.description} onChange={(e) => updateUnit(i, { description: e.target.value })} />
           </div>
         </div>
       ),
@@ -166,12 +169,12 @@ export default function SignUpPage() {
       key: "details",
       render: (
         <div className="space-y-3">
-          <h2 className="text-xl font-medium">Tell us more about you</h2>
+          <h2 className="text-xl font-medium">{L("Cuéntanos más de ti", "Tell us more about you")}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input className="rounded border px-3 py-2" placeholder="Phone number" value={form.phone_number} onChange={(e) => update("phone_number", e.target.value)} />
-            <input className="rounded border px-3 py-2" placeholder="Instagram link (https://...)" value={form.instagram_link} onChange={(e) => update("instagram_link", e.target.value)} />
-            <input className="sm:col-span-2 rounded border px-3 py-2" placeholder="Public amenities" value={form.public_ammenities} onChange={(e) => update("public_ammenities", e.target.value)} />
-            <textarea className="sm:col-span-2 rounded border px-3 py-2" placeholder="Short description" value={form.short_description} onChange={(e) => update("short_description", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Teléfono", "Phone number")} value={form.phone_number} onChange={(e) => update("phone_number", e.target.value)} />
+            <input className="rounded border px-3 py-2" placeholder={L("Enlace de Instagram (https://...)", "Instagram link (https://...)")} value={form.instagram_link} onChange={(e) => update("instagram_link", e.target.value)} />
+            <input className="sm:col-span-2 rounded border px-3 py-2" placeholder={L("Amenidades compartidas", "Public amenities")} value={form.public_ammenities} onChange={(e) => update("public_ammenities", e.target.value)} />
+            <textarea className="sm:col-span-2 rounded border px-3 py-2" placeholder={L("Descripción corta", "Short description")} value={form.short_description} onChange={(e) => update("short_description", e.target.value)} />
           </div>
         </div>
       ),
@@ -180,9 +183,9 @@ export default function SignUpPage() {
       key: "finish",
       render: (
         <div className="space-y-3">
-          <h2 className="text-xl font-medium">Youre all set!</h2>
-          <p className="text-gray-600">Click Finish to create your account and publish your hotel.</p>
-          <button disabled={loading} onClick={onSubmit as any} className="rounded-xl bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-60">{loading ? "Submitting..." : "Finish"}</button>
+          <h2 className="text-xl font-medium">{L("¡Todo listo!", "You’re all set!")}</h2>
+          <p className="text-gray-600">{L("Haz clic en Terminar para crear tu cuenta y publicar tu hotel.", "Click Finish to create your account and publish your hotel.")}</p>
+          <button disabled={loading} onClick={onSubmit as any} className="rounded-xl bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-60">{loading ? L("Enviando...", "Submitting...") : L("Terminar", "Finish")}</button>
           {error && <div className="text-sm text-red-600">{error}</div>}
         </div>
       ),
@@ -211,13 +214,13 @@ export default function SignUpPage() {
           <div className="mt-3 text-sm text-red-600">{error}</div>
         )}
         <div className="mt-6 flex items-center justify-between">
-          <button type="button" onClick={prev} className="rounded border px-3 py-2 hover:bg-gray-50">Back</button>
-          <div className="text-sm text-gray-500">Step {step + 1} of {slides.length}</div>
-          <button type="button" onClick={next} className="rounded border px-3 py-2 hover:bg-gray-50">Next</button>
+          <button type="button" onClick={prev} className="rounded border px-3 py-2 hover:bg-gray-50">{L("Atrás", "Back")}</button>
+          <div className="text-sm text-gray-500">{L(`Paso ${step + 1} de ${slides.length}`, `Step ${step + 1} of ${slides.length}`)}</div>
+          <button type="button" onClick={next} className="rounded border px-3 py-2 hover:bg-gray-50">{L("Siguiente", "Next")}</button>
         </div>
       </div>
       <p className="mt-3 text-sm text-gray-600">
-        Already have an account? <Link className="text-black underline" href="/sign-in">Sign in</Link>
+        {L("¿Ya tienes cuenta?", "Already have an account?")} <Link className="text-black underline" href="/sign-in">{L("Inicia sesión", "Sign in")}</Link>
       </p>
     </div>
   );

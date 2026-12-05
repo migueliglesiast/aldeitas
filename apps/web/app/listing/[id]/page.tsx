@@ -1,10 +1,10 @@
-import { getListingDetail } from "@/lib/data";
+import { getListingDetail, hasRealPhotos } from "@/lib/data";
 import Image from "next/image";
 import Link from "next/link";
 import BookingForm from "@/components/BookingForm";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getStorefrontFromHeaders } from "@/lib/storefront";
 import { getPortalOrigin } from "@/lib/storefront-host";
 
@@ -13,12 +13,16 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = await getListingDetail(id);
 
   if (!listing) {
-    return <div>Listing not found</div>;
+    notFound();
   }
 
   const storefront = await getStorefrontFromHeaders();
   if (storefront && listing.hotelId !== storefront.id) {
     redirect(`${getPortalOrigin()}/listing/${listing.id}`);
+  }
+  // A hotel's own domain keeps all its rooms; the marketplace hides hotels without real photos.
+  if (!storefront && !hasRealPhotos(listing.hotel)) {
+    notFound();
   }
 
   const [mainImage, ...secondaryImages] = listing.images;
